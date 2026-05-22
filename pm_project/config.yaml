@@ -1,0 +1,57 @@
+# pm_project/config.yaml
+# ─────────────────────────────────────────────
+# Semua parameter pipeline di satu tempat.
+# Edit file ini untuk menyesuaikan behaviour.
+
+project:
+  name: "Maintenance Process Mining"
+  version: "1.0.0"
+
+data:
+  raw_csv: "data/raw/event_log-time.csv"
+  separator: ";"
+  encoding: "utf-8-sig"
+
+work_hours:
+  start: "08:00"
+  end:   "16:30"
+  hours_per_day: 8.5
+
+imputation:
+  default_duration_min: 60
+  safety_induction_min: 30
+  post_test_min:        30
+
+model_discovery:
+  algorithm: "IMf"             # Inductive Miner (frequency)
+  noise_threshold: 0.20        # filter 20% least-frequent behaviour
+  conformance: "token_replay"  # token-based replay
+
+activity_categories:
+  - CLEANING
+  - INSPECTION
+  - MEASUREMENT
+  - REPLACEMENT
+  - LAPPING
+  - TESTING
+  - SAFETY_INDUCTION
+
+ai:
+  # OpenRouter — universal gateway to all models below.
+  # Swap model name to change GenAI provider:
+  #   anthropic/claude-sonnet-4.6     (current)
+  #   qwen/qwen3.7-max
+  #   google/gemini-3.5-flash
+  #   openai/gpt-5.5-pro
+  model: "deepseek/deepseek-v4-pro"
+  temperature: 0.0
+  max_tokens: 4000
+
+output:
+  figures_dpi: 150
+  formats:
+    - csv
+    - xes
+    - pnml
+    - png
+    - md

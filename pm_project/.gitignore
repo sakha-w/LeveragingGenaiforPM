@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+.venv/
+
+# Environment variables (contains API keys)
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated data (large files)
+data/processed/*.csv
+data/processed/*.json
+data/output/
+reports/figures/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
