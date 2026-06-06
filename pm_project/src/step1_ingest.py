@@ -208,8 +208,8 @@ def build_raw_log(cases: dict) -> list:
             records.append({
                 'case_id':         case_id,
                 'activity':        act,
-                'timestamp':       ts_start.strftime('%Y-%m-%dT%H:%M:%S') if ts_start else None,
-                'timestamp_end':   ts_end.strftime('%Y-%m-%dT%H:%M:%S') if ts_end else None,
+                'timestamp':       ts_start.strftime('%Y-%m-%d %H:%M:%S') if ts_start else None,
+                'timestamp_end':   ts_end.strftime('%Y-%m-%d %H:%M:%S') if ts_end else None,
                 'duration_min':    round((ts_end - ts_start).total_seconds()/60, 1) if ts_start and ts_end else None,
                 'is_imputed':      is_imputed,
                 'original_start':  row.get('Actual Start',''),
@@ -298,8 +298,8 @@ def build_enriched_log(cases: dict) -> list:
                 'case_id':          case_id,
                 'activity':         act,
                 'abstracted_activity': cat,
-                'timestamp':        ts_start.strftime('%Y-%m-%dT%H:%M:%S') if ts_start else None,
-                'timestamp_end':    ts_end.strftime('%Y-%m-%dT%H:%M:%S') if ts_end else None,
+                'timestamp':        ts_start.strftime('%Y-%m-%d %H:%M:%S') if ts_start else None,
+                'timestamp_end':    ts_end.strftime('%Y-%m-%d %H:%M:%S') if ts_end else None,
                 'duration_min':     round((ts_end - ts_start).total_seconds()/60, 1) if ts_start and ts_end else None,
                 'is_imputed':       is_imp,
                 'is_split':         row.get('_is_split', False),
@@ -322,9 +322,6 @@ def save_csv(records: list, path: str):
     print(f"  Saved → {path}  ({len(records)} rows)")
 
 def run(raw_csv: str, out_raw: str, out_enriched: str):
-    print("=" * 55)
-    print("STEP 1 — Data Ingestion & Preprocessing")
-    print("=" * 55)
     rows  = load_raw(raw_csv)
     cases = group_by_case(rows)
     print(f"  Raw rows      : {len(rows)}")

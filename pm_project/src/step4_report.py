@@ -167,9 +167,6 @@ def generate_report(results_json, asis_dfg, enr_dfg, out_path):
     print(f"    Report → {out_path}")
 
 def run(log_raw_csv, log_enriched_csv, results_json, out_reports, out_data, fig_dir):
-    print("\n" + "="*55)
-    print("STEP 4 — Report Generation")
-    print("="*55)
     os.makedirs(out_reports, exist_ok=True)
     os.makedirs(out_data, exist_ok=True)
     os.makedirs(fig_dir, exist_ok=True)

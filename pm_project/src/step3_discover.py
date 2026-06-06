@@ -14,12 +14,6 @@ from pm4py.objects.petri_net.exporter import exporter as pnml_exporter
 from pm4py.visualization.petri_net import visualizer as pn_visualizer
 from pm4py.statistics.variants.log import get as variants_get
 
-
-def get_activity_col(csv_path):
-    """Use action_type if available (AI-annotated), else abstracted_activity."""
-    df = pd.read_csv(csv_path, nrows=1, encoding='utf-8-sig')
-    return 'action_type' if 'action_type' in df.columns else 'abstracted_activity'
-
 def csv_to_log(csv_path, activity_col, ts_col='timestamp'):
     df = pd.read_csv(csv_path, encoding='utf-8-sig')
     df = df.rename(columns={'case_id':'case:concept:name',
@@ -31,9 +25,13 @@ def csv_to_log(csv_path, activity_col, ts_col='timestamp'):
     if dropped: print(f"    [Filter] {dropped} rows without timestamp dropped")
     return log_converter.apply(df, variant=log_converter.Variants.TO_EVENT_LOG)
 
-def discover(log, noise=0.20):
-    tree = inductive_miner.apply(log, variant=inductive_miner.Variants.IMf,
-                                 parameters={'noiseThreshold': noise})
+# PERBAIKAN: Fungsi discover sekarang mendeteksi jenis algoritma
+def discover(log, variant_type="IMf", noise=0.20):
+    if variant_type == "IMf":
+        tree = inductive_miner.apply(log, variant=inductive_miner.Variants.IMf,
+                                     parameters={'noiseThreshold': noise})
+    elif variant_type == "IMd":
+        tree = inductive_miner.apply(log, variant=inductive_miner.Variants.IMd)
     return pt_converter.apply(tree)
 
 def conformance(log, net, im, fm):
@@ -67,31 +65,29 @@ def save_pnml(net, im, fm, path):
         print(f"    [WARN pnml] {e}")
 
 def run(log_raw_csv, log_enriched_csv, out_dir, fig_dir, noise=0.20):
-    print("\n" + "="*55)
-    print("STEP 3 — Process Model Discovery (PM4Py IMf)")
-    print("="*55)
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(fig_dir, exist_ok=True)
 
     results = {}
     models  = {}
 
-    enr_act_col = get_activity_col(log_enriched_csv)
-    print(f"  Enriched activity column: {enr_act_col}")
-
     for label, csv_path, act_col in [
         ('asis',     log_raw_csv,      'activity'),
-        ('enriched', log_enriched_csv, enr_act_col),
+        ('enriched', log_enriched_csv, 'action_type'), # Menggunakan hasil koreksi dari GenAI
     ]:
         tag = "As-Is" if label=='asis' else "Enriched"
-        print(f"\n[{'A' if label=='asis' else 'B'}] {tag} Model")
+
+        # PERBAIKAN: Tentukan Algoritma Sesuai Skenario
+        algo_variant = "IMf" if label == 'asis' else "IMd"
+        print(f"\n[{'A' if label=='asis' else 'B'}] {tag} Model (menggunakan {algo_variant})")
 
         log    = csv_to_log(csv_path, act_col)
         n_acts = len(pm4py.get_event_attribute_values(log, 'concept:name'))
         n_var  = len(variants_get.get_variants(log))
         print(f"    Cases={len(log)}  UniqueActs={n_acts}  Variants={n_var}")
 
-        net, im, fm = discover(log, noise)
+        # Terapkan algoritma
+        net, im, fm = discover(log, variant_type=algo_variant, noise=noise)
         print(f"    Places={len(net.places)}  Transitions={len(net.transitions)}")
 
         conf = conformance(log, net, im, fm)
@@ -106,7 +102,7 @@ def run(log_raw_csv, log_enriched_csv, out_dir, fig_dir, noise=0.20):
         models[label] = (log, net, im, fm)
 
     # Comparison table
-    print("\n[C] COMPARISON")
+    print("\n[C] COMPARISON (As-Is vs Enriched AI)")
     print(f"  {'Metric':<18} {'As-Is':>10} {'Enriched':>10} {'Δ':>10}")
     print("  " + "─"*52)
     for m, l in [('fitness','Fitness'),('precision','Precision'),
@@ -120,14 +116,14 @@ def run(log_raw_csv, log_enriched_csv, out_dir, fig_dir, noise=0.20):
     out_json = os.path.join(out_dir, 'conformance_results.json')
     with open(out_json, 'w') as f:
         json.dump(results, f, indent=2)
-    print(f"\n  Results → {out_json}")
+    print(f"\n  Results → {os.path.basename(out_json)}")
     return results, models
 
 if __name__ == "__main__":
     BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     run(
         log_raw_csv      = os.path.join(BASE, 'data/processed/log_raw.csv'),
-        log_enriched_csv = os.path.join(BASE, 'data/processed/log_enriched.csv'),
+        log_enriched_csv = os.path.join(BASE, 'data/processed/log_enriched_ai.csv'),
         out_dir          = os.path.join(BASE, 'data/output'),
         fig_dir          = os.path.join(BASE, 'reports/figures'),
     )

@@ -7,10 +7,10 @@
 
 | | As-Is | Enriched |
 |---|---|---|
-| Unique Activities | **71** | **8** |
+| Unique Activities | **71** | **7** |
 | Trace Variants | 30 | 22 |
-| Petri Net Places | 46 | 27 |
-| Petri Net Transitions | 76 | 37 |
+| Petri Net Places | 46 | 15 |
+| Petri Net Transitions | 76 | 18 |
 
 > As-Is menggunakan nama aktivitas mentah. Enriched menggunakan 6 kategori standard.
 
@@ -19,14 +19,14 @@
 
 | Metric | As-Is | Enriched | Change |
 |--------|-------|----------|--------|
-| **Fitness** | 1.0000 | 1.0000 | → 0.0000 |
-| **Precision** | 0.8657 | 0.3844 | ↓ 0.4813 |
-| Generalization | 0.0895 | 0.6693 | ↑ 0.5798 |
-| Simplicity | 0.6703 | 0.6667 | → 0.0036 |
-| **F1(fit×prec)** | 0.9280 | 0.5554 | **↓ 0.3726** |
+| **Fitness** | 1.0000 | 0.9635 | ↓ 0.0365 |
+| **Precision** | 0.8657 | 0.6291 | ↓ 0.2366 |
+| Generalization | 0.0895 | 0.7991 | ↑ 0.7096 |
+| Simplicity | 0.6703 | 0.7021 | ↑ 0.0318 |
+| **F1(fit×prec)** | 0.9280 | 0.7612 | **↓ 0.1668** |
 
 ### Interpretasi:
-- **Generalization naik +0.5798**: model Enriched dapat meng-generalisasi ke trace baru, bukan hanya menghafal
+- **Generalization naik +0.7096**: model Enriched dapat meng-generalisasi ke trace baru, bukan hanya menghafal
 - **Precision As-Is=0.8657**: meski tinggi, ini karena model As-Is punya banyak transisi yang cocok dengan noise/variasi
 - **Enriched model** mengekspos pola SOP yang sebenarnya — lebih berguna untuk improvement
 
